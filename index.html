@@ -1,0 +1,512 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>AI Ethics in Investment Banking - Learning Module</title>
+
+<!-- Chart.js CDN -->
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+<!-- Font Awesome for Icons -->
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" crossorigin="anonymous" referrerpolicy="no-referrer" />
+
+<style>
+:root {
+    --bg: #0f172a;
+    --text: #ffffff;
+    --card: #1e293b;
+    --highlight: #facc15;
+    --btn-bg: #38bdf8;
+    --btn-text: white;
+    --chart-glow: rgba(56,189,248,0.4);
+}
+
+/* ✅ ADDED: ensure all text uses white */
+body {
+    color: var(--text);
+}
+
+/* Background layer */
+body::before {
+    content: '';
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    background: 
+        linear-gradient(rgba(15,23,42,0.85), rgba(15,23,42,0.85)),
+        url('background.jpg') center/cover no-repeat;
+    z-index: -999;
+    pointer-events: none;
+}
+
+header { 
+    text-align:center; 
+    padding:60px 30px; 
+    position:relative; 
+    color:var(--text); 
+    border-radius:12px; 
+    margin-bottom:30px; 
+    transition:0.3s;
+    background: url('https://images.unsplash.com/...') center/cover no-repeat;
+}
+
+header, section, footer {
+    position: relative;
+    z-index: 1;
+}
+
+@keyframes gradientAnim { 0% {background-position:0% 50%;} 50% {background-position:100% 50%;} 100% {background-position:0% 50%;} }
+
+/* ✅ UPDATED: keep text white in light mode */
+body.light header { 
+    color: black; 
+}
+
+body.light {
+    --bg: #f1f5f9;
+    --text: #000000;     /* black text */
+    --card: #ffffff;     /* white section boxes */
+    --btn-bg: #38bdf8;
+    --btn-text: black;
+    --chart-glow: rgba(56,189,248,0.2);
+}
+
+body.light header {
+    color: white;
+}
+
+body.light .toc-item {
+    color: black;
+}
+
+button { 
+    padding:10px 15px; 
+    cursor:pointer; 
+    border-radius:6px; 
+    border:none; 
+    background:var(--btn-bg); 
+    color:var(--btn-text); 
+    margin:5px; 
+    transition: transform 0.2s, box-shadow 0.3s;
+}
+button:hover { transform: scale(1.05); box-shadow:0 4px 15px var(--chart-glow); }
+
+section { padding:40px; max-width:1000px; margin:auto; }
+
+.card { 
+    background:var(--card); 
+    padding:25px; 
+    border-radius:12px; 
+    margin-top:20px; 
+    transition:transform 0.2s, opacity 0.3s; 
+    opacity:0; 
+    color: var(--text); /* ✅ ensure cards stay white */
+}
+.card.visible { opacity:1; }
+.card:hover { transform:scale(1.02); box-shadow: 0 0 25px rgba(56,189,248,0.6);
+}
+body.light .card:hover {
+    box-shadow: 0 0 25px rgba(250,204,21,0.6);
+}
+canvas { 
+    margin-top:20px; 
+    background:var(--card); 
+    border-radius:12px; 
+    padding:20px; 
+    transition:transform 0.2s, box-shadow 0.3s; 
+}
+canvas:hover { transform: scale(1.03); box-shadow:0 0 20px var(--chart-glow); }
+
+ul li, ol li { margin-bottom:10px; }
+
+footer { 
+    text-align:center; 
+    padding:20px; 
+    background:#020617; 
+    font-size:14px; 
+    color:var(--text); 
+}
+
+body.light footer { color:white; }
+body.light footer a { color:#facc15; }
+
+a { color:var(--highlight); text-decoration:none; }
+
+.icon { margin-right:8px; color:var(--highlight); }
+
+html { scroll-behavior:smooth; }
+
+.toc-grid { 
+    display:grid; 
+    grid-template-columns:repeat(auto-fit, minmax(180px,1fr)); 
+    gap:15px; 
+    margin-top:20px; 
+}
+
+.toc-item { 
+    display:flex; 
+    align-items:center; 
+    padding:15px; 
+    border-radius:10px; 
+    background:var(--card); 
+    color:#ffffff; 
+    text-decoration:none; 
+    transition: transform 0.2s, background 0.3s, box-shadow 0.3s; 
+}
+
+.toc-item i.icon { margin-right:10px; color:var(--highlight); font-size:1.3em; }
+
+.toc-item span { font-weight:600; }
+
+.toc-item:hover { 
+    background:#1d2a44; 
+    transform:translateY(-4px) scale(1.06); 
+    box-shadow:0 0 20px 4px rgba(56,189,248,0.6),0 4px 15px rgba(56,189,248,0.4); 
+    transition:0.25s; 
+}
+
+body.light .toc-item:hover { 
+    background:#fef3c7; 
+    transform:translateY(-4px) scale(1.06); 
+    box-shadow:0 0 20px 4px rgba(250,204,21,0.6),0 4px 15px rgba(250,204,21,0.4); 
+}
+
+.toc-item.active { } 
+body.light .toc-item.active { }
+</style>
+</head>
+<body>
+
+<header>
+    <h1><i class="fas fa-robot icon"></i>AI Ethics in Investment Banking</h1>
+    <p>Learning Module Presented by <strong>Tang Quan Hao CS1022</strong></p>
+    <p>Understand AI Risks, Ethical Principles, and Practical Solutions</p>
+    <button onclick="toggleMode()"><i class="fas fa-adjust icon"></i>Toggle Dark/Light Mode</button>
+</header>
+
+<section>
+
+<!-- Table of Contents -->
+<div class="card" id="toc">
+<h2><i class="fas fa-list icon"></i>Navigate the Module</h2>
+<div class="toc-grid">
+<a href="#introduction" class="toc-item"><i class="fas fa-info-circle icon"></i><span>Introduction</span></a>
+<a href="#ethics" class="toc-item"><i class="fas fa-exclamation-triangle icon"></i><span>Ethical Principles</span></a>
+<a href="#ai-risks" class="toc-item"><i class="fas fa-robot icon"></i><span>AI Risks & Concerns</span></a>
+<a href="#bias-chart" class="toc-item"><i class="fas fa-chart-bar icon"></i><span>Visualising AI Bias</span></a>
+<a href="#decision-simulator" class="toc-item"><i class="fas fa-play-circle icon"></i><span>Decision Simulator</span></a>
+<a href="#Navigate" class="toc-item"><i class="fas fa-route icon"></i><span>How to Navigate</span></a>
+<a href="#career-solutions" class="toc-item"><i class="fas fa-user-tie icon"></i><span>Recommended Approaches</span></a>
+<a href="#summary" class="toc-item"><i class="fas fa-lightbulb icon"></i><span>Key Takeaways</span></a>
+<a href="#references" class="toc-item"><i class="fas fa-book icon"></i><span>References</span></a>
+</div>
+</div>
+
+<!-- Learning Objectives -->
+<div class="card" id="learning-objectives">
+<h2><i class="fas fa-bullseye icon"></i>Learning Objectives</h2>
+<ul>
+<li>Understand core ethical principles in investment banking.</li>
+<li>Recognize risks associated with AI in financial decision-making.</li>
+<li>Explore strategies to mitigate AI bias and enhance fairness.</li>
+<li>Apply practical knowledge through interactive scenarios and quizzes.</li>
+</ul>
+</div>
+
+<!-- Introduction -->
+<div class="card" id="introduction">
+<h2><i class="fas fa-info-circle icon"></i>Introduction</h2>
+<p>Investment Banking combines financial expertise, analytical skill, and persuasive communication to support institutional clients in capital raising, mergers & acquisitions, and portfolio management.</p>
+<p>AI assists by analyzing financial data, company reports, and market trends. However, improper use can introduce bias, errors, and ethical risks. This module highlights these challenges and teaches mitigation strategies.</p>
+<p>Watch this short video to get an overview:</p>
+<a href="https://www.youtube.com/watch?v=eA-1RFov-tY" target="_blank" style="display:inline-block;">
+<img src="https://img.youtube.com/vi/eA-1RFov-tY/hqdefault.jpg" alt="AI Ethics in Investment Banking" style="width:100%; max-width:600px; border-radius:12px; cursor:pointer; box-shadow:0 4px 8px rgba(0,0,0,0.3); transition: transform 0.2s;">
+</a>
+</div>
+
+<!-- Ethical Principles -->
+<div class="card" id="ethics">
+<h2><i class="fas fa-exclamation-triangle icon"></i>Ethical Principles in Investment Banking</h2>
+<ul>
+<li><i class="fas fa-balance-scale icon"></i><em>Integrity, competence, and diligence</em>: Upholding honesty ensures trust with clients and colleagues.</li>
+<li><i class="fas fa-user-shield icon"></i><em>Client interests first</em>: Ethical decisions prioritize client welfare over personal or organizational gain.</li>
+<li><i class="fas fa-gavel icon"></i><em>Independent and objective judgment</em>: Avoid conflicts of interest to maintain fair outcomes.</li>
+<li><i class="fas fa-chart-line icon"></i><em>Market integrity</em>: Transparent, unbiased actions preserve financial market fairness and credibility.</li>
+</ul>
+</div>
+
+<!-- AI Risks -->
+<div class="card" id="ai-risks">
+<h2><i class="fas fa-robot icon"></i>AI Risks & Ethical Concerns</h2>
+<ul>
+<li><i class="fas fa-exclamation-circle icon"></i>Bias and unfair recommendations: Historical data can skew outputs, favoring specific clients or sectors.</li>
+<li><i class="fas fa-user-secret icon"></i>Confidentiality risk: Handling sensitive data may accidentally expose client or market information.</li>
+<li><i class="fas fa-brain icon"></i>Over-reliance: Blindly trusting AI without human judgment can overlook errors or anomalies.</li>
+<li><i class="fas fa-network-wired icon"></i>Lack of accountability: Unclear responsibility for AI-driven decisions increases legal and reputational risk.</li>
+<li><i class="fas fa-chart-pie icon"></i>Market manipulation: Unmonitored AI may amplify volatility or create unfair advantages.</li>
+</ul>
+<p>Tip: Use AI as a <strong>support tool</strong>, not a decision-maker. Combine outputs with human review.</p>
+</div>
+
+<!-- Visualising AI Bias - T-shaped Matrix -->
+<div class="card" id="bias-chart">
+<h2><i class="fas fa-chart-bar icon"></i>AI Performance Evaluation – T-shaped Opinion Matrix</h2>
+<p><strong>Scenario:</strong> Your senior executive is overseeing the implementation of an
+AI-driven performance evaluation system in your organisation
+and you are their second-in-charge. The AI system utilizes
+machine learning algorithms to analyse various data points,
+including productivity metrics, project outcomes, and
+employee engagement surveys, to provide comprehensive
+performance assessments.
+The AI system, despite its advanced capabilities, inadvertently
+introduces biases into the performance evaluations. The
+algorithms, trained on historical data, seem to favour certain
+demographics and exhibit disparities in assessing employees
+from different backgrounds. As a result, employees belonging
+to underrepresented groups consistently receive lower
+performance ratings compared to their counterparts with
+similar contribution and are being placed on performance
+reviews. You have noticed this pattern but the senior
+executive does not believe you. What do you do?</p>
+<div style="position:relative;">
+<canvas id="biasMatrix" width="600" height="400"></canvas>
+</div>
+</div>
+
+<!-- Decision Simulator + Outcome Combined -->
+<div class="card" id="decision-simulator">
+<h2><i class="fas fa-play-circle icon"></i>Interactive Decision Simulator</h2>
+<p>Select your scenario outcome:</p>
+<button onclick="applyDecision('topRight')">I'm Right (Top Right)</button>
+<button onclick="applyDecision('bottomRight')">I Could Be Wrong (Bottom Right)</button>
+<button onclick="applyDecision('topLeft')">Opposite Opinion's Right (Top Left)</button>
+<button onclick="applyDecision('bottomLeft')">Opposite Opinion's Wrong (Bottom Left)</button>
+<canvas id="solutionChart" width="500" height="250"></canvas>
+
+<!-- Merged Scenario Outcome -->
+<div id="quizScenarioResult" style="margin-top:20px; background:var(--card); padding:20px; border-radius:12px;">
+<p>Select a decision above to view the detailed outcome and possible solutions immediately.</p>
+</div>
+</div>
+
+<!-- Navigate -->
+<div class="card" id="Navigate">
+<h2><i class="fas fa-route icon"></i>How to Navigate Ethical Dilemmas</h2>
+<ol>
+<li>Identify the Dilemma</li>
+<li>Analyze the Risk</li>
+<li>Consult Ethical Principles</li>
+<li>Implement Safeguards</li>
+<li>Monitor Outcomes</li>
+</ol>
+</div>
+<div class="card" id="career-solutions">
+<h2><i class="fas fa-user-tie icon"></i>Personal Recommended Approaches and Outcomes</h2>
+<p><strong>The following outlines four professional responses to the scenario, along with their respective career implications.</strong></p>
+
+<h3>1. Speak Up and Challenge the AI Decision</h3>
+<p><strong>Professional Guidance:</strong> Where sufficient evidence of bias exists, raise the issue with appropriate stakeholders. Frame the concern in terms of risk management, fairness, and organisational integrity.</p>
+<p><strong>Career Implications:</strong></p>
+<ul>
+<li>Establishes a reputation for <strong>integrity and professional courage</strong></li>
+<li>Enhances perception as an individual with sound <strong>judgment and accountability</strong></li>
+<li>Positions you for <strong>leadership opportunities</strong> over time</li>
+<li>May involve short-term resistance from senior stakeholders</li>
+</ul>
+
+<h3>2. Validate Findings Before Escalation</h3>
+<p><strong>Professional Guidance:</strong> Conduct further analysis to confirm the presence and extent of bias before escalation.</p>
+<p><strong>Career Implications:</strong></p>
+<ul>
+<li>Demonstrates <strong>analytical rigor and professional discipline</strong></li>
+<li>Strengthens credibility and reliability of your recommendations</li>
+<li>Reduces risk of reputational damage from unsupported claims</li>
+<li>Builds a foundation for <strong>evidence-based decision-making</strong></li>
+</ul>
+
+<p><strong>Recommended Approach:</strong> This approach balances ethical responsibility with professional diligence, especially early in your career.</p>
+
+<h3>3. Build Alignment and Influence Stakeholders</h3>
+<p><strong>Professional Guidance:</strong> Engage HR, compliance, or peers to build consensus before escalation.</p>
+<p><strong>Career Implications:</strong></p>
+<ul>
+<li>Develops strong <strong>stakeholder management skills</strong></li>
+<li>Enhances ability to influence outcomes</li>
+<li>Provides insight into organisational decision-making</li>
+<li>Supports long-term effectiveness in corporate environments</li>
+</ul>
+
+<h3>4. Maintain Status Quo and Follow Existing Processes</h3>
+<p><strong>Professional Guidance:</strong> Continue operating within existing systems without raising concerns.</p>
+<p><strong>Career Implications:</strong></p>
+<ul>
+<li>Minimises short-term conflict</li>
+<li>Positions you as compliant rather than strategic</li>
+<li>Limits leadership development</li>
+<li>May associate you with system failures later</li>
+</ul>
+
+<p><em>Your career is shaped not just by what you do but by what you choose not to challenge.</em></p>
+</div>
+
+<!-- Summary -->
+<div class="card" id="summary">
+<h2><i class="fas fa-lightbulb icon"></i>Key Takeaways</h2>
+<ul>
+<li>AI is powerful but may introduce bias.</li>
+<li>Ethical principles guide decisions.</li>
+<li>Human oversight ensures fairness.</li>
+<li>Interactive exercises reinforce skills.</li>
+<li>Mitigation strategies handle ethical dilemmas confidently.</li>
+</ul>
+</div>
+
+<!-- References -->
+<div class="card" id="references">
+<h2><i class="fas fa-book icon"></i>References (APA 7)</h2>
+<ul>
+<li>CFA Institute. (n.d.). <i>Code of ethics and standards of professional conduct</i>. <a href="https://www.cfainstitute.org/standards/professionals/code-ethics-standards/professional-conduct-application-guidance" target="_blank">https://www.cfainstitute.org/standards/professionals/code-ethics-standards/professional-conduct-application-guidance</a></li>
+<li>Raghavan, M., Barocas, S., Kleinberg, J., & Levy, K. (2020). <i>Mitigating bias in algorithmic hiring</i>. <a href="https://arxiv.org/abs/1906.09208" target="_blank">https://arxiv.org/pdf/1906.09208</a></li>
+<li>Pazzanese, C. (2016). <i>Don’t trust that algorithm</i>. <a href="https://news.harvard.edu/gazette/story/2016/10/dont-trust-that-algorithm/" target="_blank">https://news.harvard.edu/gazette/story/2016/10/dont-trust-that-algorithm/</a></li>
+<li>OpenAI. (2026). <i>ChatGPT (GPT‑5) [Large language model]</i>. <a href="https://chat.openai.com/" target="_blank">https://chat.openai.com/</a></li>
+</ul>
+</div>
+
+</section>
+
+<footer>
+© 2026 AI Ethics in Investment Banking Presented by Tang Quan Hao using ChatGPT OpenAI | Educational Use 
+</footer>
+
+<script>
+// Dark/light mode
+function toggleMode() { document.body.classList.toggle("light"); }
+
+// Animate cards
+const cards = document.querySelectorAll(".card");
+window.addEventListener("scroll", () => {
+    cards.forEach(card => {
+        const rect = card.getBoundingClientRect();
+        if(rect.top < window.innerHeight - 100){ card.classList.add("visible"); }
+    });
+});
+
+// Bias Matrix - 2x2 grid
+const ctx = document.getElementById('biasMatrix').getContext('2d');
+ctx.clearRect(0,0,600,400);
+ctx.strokeStyle = '#888';
+ctx.lineWidth = 2;
+ctx.beginPath();
+ctx.moveTo(300,0); ctx.lineTo(300,400);
+ctx.moveTo(0,200); ctx.lineTo(600,200);
+ctx.stroke();
+// Quadrant backgrounds
+ctx.fillStyle = 'rgba(56,189,248,0.1)'; ctx.fillRect(300,0,300,200);
+ctx.fillStyle = 'rgba(250,204,21,0.1)'; ctx.fillRect(300,200,300,200);
+ctx.fillStyle = 'rgba(248,113,113,0.1)'; ctx.fillRect(0,0,300,200);
+ctx.fillStyle = 'rgba(52,211,153,0.1)'; ctx.fillRect(0,200,300,200);
+// Quadrant labels
+ctx.fillStyle = '#facc15'; ctx.font='bold 18px Arial';
+ctx.fillText('Top Right: My Opinion', 310, 30);
+ctx.font='14px Arial';
+ctx.fillText('• Protect employees', 310, 50);
+ctx.fillText('• Maintain fairness', 310, 70);
+ctx.fillText('• Ensure ethical evaluations', 310, 90);
+ctx.fillStyle = '#facc15'; ctx.font='bold 18px Arial';
+ctx.fillText('Bottom Right: Could Be Wrong', 310, 230);
+ctx.font='14px Arial';
+ctx.fillText('• Executives may mitigate bias', 310, 250);
+ctx.fillText('• Historical trends explain', 310, 270);
+ctx.fillText('• Data anomalies?', 310, 290);
+ctx.fillStyle = '#facc15'; ctx.font='bold 18px Arial';
+ctx.fillText('Top Left: Opposite Opinion', 10, 30);
+ctx.font='14px Arial';
+ctx.fillText('• AI is objective', 10, 50);
+ctx.fillText('• Intervention slows evals', 10, 70);
+ctx.fillText('• Assumes historical fairness', 10, 90);
+ctx.fillStyle = '#facc15'; ctx.font='bold 18px Arial';
+ctx.fillText('Bottom Left: Opposite Wrong', 10, 230);
+ctx.font='14px Arial';
+ctx.fillText('• Harms employees', 10, 250);
+ctx.fillText('• Legal/reputational risk', 10, 270);
+ctx.fillText('• Unethical outcomes', 10, 290);
+
+// Decision Simulator Chart
+const solCtx = document.getElementById('solutionChart').getContext('2d');
+let solutionChart = new Chart(solCtx, {
+    type: 'bar',
+    data: {
+        labels: ['Fairness','Transparency','Efficiency','Trust'],
+        datasets:[{
+            label:'Impact Score',
+            data:[0,0,0,0],
+            backgroundColor:['#facc15','#38bdf8','#f87171','#34d399']
+        }]
+    },
+    options:{
+        responsive:true,
+        scales:{y:{beginAtZero:true, max:100}},
+        plugins:{legend:{display:false}}
+    }
+});
+
+// Scenario outcomes
+const quadrantText = {
+    'topRight':`<h3>You Are Correct – Your Opinion Stands</h3>
+<p>Recognizing AI bias and advocating intervention helps protect employees from unfair performance evaluations and reinforces ethical standards.</p>
+<p><strong>Possible Solutions:</strong></p>
+<ul>
+<li>Implement human oversight to verify AI ratings.</li>
+<li>Audit historical data for bias and retrain AI models.</li>
+<li>Communicate evaluation methodology transparently to employees.</li>
+<li>Provide support for affected employees to ensure fairness.</li>
+</ul>`,
+    'bottomRight':`<h3>Partial Oversight – You Could Be Wrong</h3>
+<p>Some oversight occurs, but systemic bias may persist. Awareness exists, but interventions may not fully resolve disparities.</p>
+<p><strong>Possible Solutions:</strong></p>
+<ul>
+<li>Conduct formal bias audits and report to management.</li>
+<li>Pilot interventions on smaller groups before full-scale implementation.</li>
+<li>Enhance transparency in AI evaluation criteria.</li>
+<li>Engage HR and ethics committees for guidance.</li>
+</ul>`,
+    'topLeft':`<h3>Opposite Opinion Is Correct</h3>
+<p>Minimal intervention allows AI to operate as-is. Bias may remain undetected, potentially causing subtle inequities over time.</p>
+<p><strong>Possible Solutions:</strong></p>
+<ul>
+<li>Educate executives on potential AI biases.</li>
+<li>Use benchmarking against human-reviewed evaluations.</li>
+<li>Implement periodic audits for fairness.</li>
+<li>Encourage open discussion of ethical concerns.</li>
+</ul>`,
+    'bottomLeft':`<h3>Opposite Opinion Is Wrong</h3>
+<p>Ignoring bias and ethical concerns leads to employee distrust, legal and reputational risk, and unethical performance evaluations.</p>
+<p><strong>Possible Solutions:</strong></p>
+<ul>
+<li>Immediate review of AI evaluation outcomes.</li>
+<li>Implement strict compliance and ethical oversight.</li>
+<li>Retrain or replace biased AI systems.</li>
+<li>Communicate corrective actions transparently to stakeholders.</li>
+</ul>`
+};
+
+// Apply decision and update chart + merged outcome
+function applyDecision(quadrant){
+    let scores = {
+        topRight:[90,85,80,95],
+        bottomRight:[60,70,85,65],
+        topLeft:[50,60,75,50],
+        bottomLeft:[20,30,60,25]
+    };
+    solutionChart.data.datasets[0].data = scores[quadrant];
+    solutionChart.update();
+    const outcomeDiv = document.getElementById('quizScenarioResult');
+    outcomeDiv.innerHTML = quadrantText[quadrant];
+    outcomeDiv.classList.remove('show');
+    setTimeout(()=>{ outcomeDiv.classList.add('show'); }, 50);
+}
+</script>
+</body>
+</html>
